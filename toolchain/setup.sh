@@ -1,9 +1,10 @@
 #!/bin/bash
 # Fetch and prepare the local toolchain under toolchain/ (everything it downloads or builds is git-ignored):
-#   ps5-payload-sdk/   ps5-payload-dev SDK v0.50 - the loader payload (native/one/build.sh)
+#   ps5-payload-sdk/   ps5-payload-dev SDK v0.50 - the loader payload (native/one/build.sh), with the startup code of
+#                      a later commit: v0.50 stops at firmware 14.22
 #   sdk285/            ps5-payload-dev SDK v0.42 + link stubs for libSceAgc / libSceAgcDriver - the module
 #   bin/ps5-native-tool  the module's SCE link step (native/tool)
-# Needs: curl, unzip, clang/clang++ (the x86_64-sie-ps5 target), ld.lld. Safe to run again.
+# Needs: curl, git, make, unzip, clang/clang++ (the x86_64-sie-ps5 target), ld.lld. Safe to run again.
 set -euo pipefail
 TC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [ "$(uname -s)" = "Darwin" ] && command -v brew >/dev/null 2>&1; then
@@ -26,6 +27,18 @@ fetch() { # <version> <dir>
 }
 fetch v0.50 ps5-payload-sdk
 fetch v0.42 sdk285
+# The SDK's startup code ends the program on a firmware it does not know. v0.50 knows up to 14.22; this commit adds
+# 14.23, 14.40 and 14.42. Only crt is built, over the v0.50 one. Once a release has them, the zip alone is enough again.
+SDK_CRT_COMMIT=dfcd88c5b30c6afd60a8ee771e46fef23e6a6aa0
+if [ "$(cat "$TC/ps5-payload-sdk/crt-commit" 2>/dev/null)" != "$SDK_CRT_COMMIT" ]; then
+  LLVM_CONFIG_BIN="${LLVM_CONFIG:-$(dirname "$(readlink -f "$CLANG_BIN")")/llvm-config}"
+  rm -rf "$TC/tmp-sdk-crt" && git init -q "$TC/tmp-sdk-crt"
+  git -C "$TC/tmp-sdk-crt" fetch -q --depth 1 https://github.com/ps5-payload-dev/sdk "$SDK_CRT_COMMIT"
+  git -C "$TC/tmp-sdk-crt" checkout -q FETCH_HEAD
+  make -s -C "$TC/tmp-sdk-crt/crt" LLVM_CONFIG="$LLVM_CONFIG_BIN" DESTDIR="$TC/ps5-payload-sdk" install > /dev/null
+  echo "$SDK_CRT_COMMIT" > "$TC/ps5-payload-sdk/crt-commit"
+  rm -rf "$TC/tmp-sdk-crt"
+fi
 # link stubs: the SDK has none for the two AGC libraries. They carry only the export names and the SONAME the SCE
 # link step reads (toolchain/stubs/*.txt: what the driver archives and the module import); never deployed.
 mkdir -p "$TC/dl"

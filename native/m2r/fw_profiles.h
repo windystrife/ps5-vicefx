@@ -75,6 +75,11 @@ static const struct fw_profile FW_PROFILES[] = {
      * game's 1440p: 29.96 + 29.8; MOTION (v0.9, GAME TAA 1080p): 30 + 30. Needs SF_POOL_BYTES=0 and the GPU memory
      * -1 GiB game patch (automatic since v0.5). */
     {0x12020000u, "12.02", 1, 0, 4, 12, 0},
+    /* Base PS5 CFI-1216A, 14.23 (raw 0x14230000, 2026-12-23), PPSA01547 01.003.001: the generic recipe. From firmware 14
+     * the game is not at 0x400000 but at another address on every launch (native/one/game_base.h, issue #33). MOTION x2
+     * and FSR4 ran in short sessions; the look tick, the script tick and the settings tab stay out while the game is
+     * moved. tested stays 0. */
+    {0x14230000u, "14.23", 0, 0, 4, 12, 0},
 };
 static const struct fw_profile FW_GENERIC = {0, "unknown", 0, 0, 4, 12, 0};
 

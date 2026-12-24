@@ -234,7 +234,11 @@ static void *test_worker(void *arg)
 #include <cstring>
 
 #include "game_build.h"                          /* the game builds known; GB(address of 01.002.001) = its place in the running one */
-#define GAME_BASE          0x400000ull          /* eboot image base (M0a; stable across launches) */
+#include "game_base.h"                           /* the block the loader writes the game's address into */
+/* the eboot's image base: 0x400000 up to firmware 13, another address on every launch from firmware 14. In .data and
+ * volatile: the loader changes it in the image, so no value may be folded in */
+__attribute__((used, aligned(16))) static volatile game_base_block g_game_base = {{GAME_BASE_MARK0, GAME_BASE_MARK1}, GAME_BASE_USUAL};
+#define GAME_BASE          ((uint64_t)g_game_base.base)
 /* which build this game is: first of all in this file, before the words below that hold a game address (they are filled
  * in this order). -1: not one we know - module_start then does nothing (the payload does not get this far either) */
 static const int g_gb_found = []() {

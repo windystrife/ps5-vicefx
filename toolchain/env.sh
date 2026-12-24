@@ -14,7 +14,7 @@ fi
 : "${PS5SX2:?set PS5SX2 to a checkout of the PS5SX2 repository}"
 export PS5_PAYLOAD_SDK="$TC/sdk285"          # the module's SDK (v0.42 + the AGC link stubs)
 export PS5_CLANG="$(command -v clang)"
-export LLD="$(command -v ld.lld)" OBJCOPY="$(command -v llvm-objcopy)"
+export LLD="$(command -v ld.lld)" OBJCOPY="$(command -v llvm-objcopy)" AR="$(command -v llvm-ar)"
 export LLVM_BIN="$(dirname "$(command -v ld.lld)")"
 export TOOL="$TC/bin/ps5-native-tool"
 export NAT="$PS5SX2/ps5/proto/native" HERE_ORBIS="$PS5SX2/ps5/coreorbis"

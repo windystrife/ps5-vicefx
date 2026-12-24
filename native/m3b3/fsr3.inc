@@ -213,7 +213,11 @@ static inline VkDescriptorSet fsr3_fi_set(uint32_t r, uint32_t dms, uint32_t g, 
     return g_fsr3_post_pre ? g_fsr3_set_fi_resolve_post[r][dms][g][t] : g_fsr3_set_fi_resolve[r][dms][g][t];
 }
 
+/* passes 16 / 25, built the first time a block needs them (fsr3_sw_resolve_ready / fsr3_b10_resolve_ready): tried this
+ * build. F4o: fsr3_drop clears them - FSR3 may be built again in the session (the Generator row left it, then picked it) */
+static bool g_fsr3_sw_tried = false;
 #if FSR3_F4S
+static bool g_fsr3_b10_tried = false;
 /* F4s (design 2.2, rung 1): FSR3's own images and buffers go inside the blocks the allocator already holds - one memory
  * type, VMA_ALLOCATION_CREATE_NEVER_ALLOCATE_BIT, no dedicated retry - and never take a new block from the kernel (it
  * has 8.6 MiB left after the game's reset to 4K). Each one made is listed, so a refused placement gives all of them back
@@ -231,9 +235,6 @@ static int g_fsr3_nmade = 0, g_fsr3_nrefused = 0;
 static VmaAllocator g_fsr3_made_va = VK_NULL_HANDLE;
 static uint64_t g_fsr3_made_bytes = 0, g_fsr3_made_dm_bytes = 0; /* all of them; the three dm images' */
 static uint64_t g_fsr3_pipes_ms = 0; /* the pipelines' build time (the F4s build line) */
-/* passes 16 / 25, built the first time a block needs them (fsr3_sw_resolve_ready / fsr3_b10_resolve_ready): tried this
- * build. F4o: fsr3_drop clears them - FSR3 may be built again in the session (the Generator row left it, then picked it) */
-static bool g_fsr3_sw_tried = false, g_fsr3_b10_tried = false;
 static bool g_fsr3_x3_sets = false;  /* F5: the second generated frame's resolve sets exist (the x3 store) */
 static bool g_fsr3_x4_sets = false;  /* F5d: the third generated frame's passes, images and sets exist (the x4 store) */
 static VkImageView g_fsr3_of_ab2 = VK_NULL_HANDLE; /* F5d: gen 2's forward-projected OF (the x4 store only) */

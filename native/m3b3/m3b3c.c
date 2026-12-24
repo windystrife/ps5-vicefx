@@ -40,6 +40,7 @@
 #include "alloc_shared.h"
 #include "reg_shared.h" /* the reghook's struct: read mod_region (the pre-allocated module region) */
 #include "modregion.h" /* where the image goes, and the flip-hook pool by direct memory (host-tested) */
+#include "../one/game_base.h" /* the game's address, written into the module's image */
 int64_t sceKernelGetDirectMemorySize(void); /* libkernel: base PS5 or Pro (the flip-hook pool) */
 #include "proc_write.h"
 #include "../one/game_build.h" /* the game builds known; GB(address of 01.002.001) = its place in the running one */
@@ -926,6 +927,21 @@ dyn_done:
             out("ABORT: some imports failed to resolve\n");
             goto restore;
         }
+    }
+
+    /* ---- the game's address, for the module (game_base.h). Firmware 14 and later: not 0x400000 ---- */
+#if G6_INPROC_LOAD
+    if (game_base_put(img, total_size, base))
+        out("  the game is at %#lx: written into the module\n", (unsigned long)base);
+    else
+#endif
+        if (base != GAME_BASE_USUAL) {
+        out("ABORT: the game is at %#lx and this module only knows %#lx; module_start NOT called\n", (unsigned long)base,
+            (unsigned long)GAME_BASE_USUAL);
+#if G6_INPROC_LOAD
+        free(img);
+#endif
+        goto restore;
     }
 
 #if G6_INPROC_LOAD
