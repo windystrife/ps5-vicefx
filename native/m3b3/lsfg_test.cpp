@@ -234,7 +234,33 @@ static void *test_worker(void *arg)
 #include <cstring>
 
 #include "game_build.h"                          /* the game builds known; GB(address of 01.002.001) = its place in the running one */
-#define GAME_BASE          0x400000ull          /* eboot image base (M0a; stable across launches) */
+
+/* fix (2026-12-24): the eboot's own load base is not fixed at 0x400000 on every HEN/jailbreak chain - this
+ * console's own daemon log shows the SAME title (PPSA38500) loaded at four different bases across separate
+ * launches (0xf108000, 0x21d4c000, 0x53510000, 0x638ec000), read via the ordinary per-process module-0 base
+ * lookup. The hardcoded 0x400000 below made gb_in_game() read the game's real SceProcParam ("ORBI" magic) at
+ * the wrong absolute address -> SIGSEGV before module_start even runs (this is a C++ static initializer, run
+ * from threadblob.c's init_array pass, ahead of everything else in this file). Ask the game's own eboot
+ * (module handle 0) for its real base with sceKernelGetModuleInfo - any process may call this about itself,
+ * no kernel access needed. Falls back to the old 0x400000 if the call ever fails, so this is never worse than
+ * before it. */
+struct Ps5ModuleSegmentInfo { void *baseAddr; uint32_t size; int32_t prot; };
+struct Ps5ModuleInfo {
+    size_t size;
+    char name[256];
+    Ps5ModuleSegmentInfo segmentInfo[4];
+    uint32_t numSegments;
+    uint8_t fingerprint[20];
+};
+extern "C" int sceKernelGetModuleInfo(int handle, Ps5ModuleInfo *info);
+static uint64_t real_eboot_base() {
+    Ps5ModuleInfo info{};
+    info.size = sizeof(info);
+    if (sceKernelGetModuleInfo(0, &info) == 0 && info.numSegments > 0 && info.segmentInfo[0].baseAddr)
+        return (uint64_t)(uintptr_t)info.segmentInfo[0].baseAddr;
+    return 0x400000ull; /* the old assumption, kept only as a last-resort fallback */
+}
+static const uint64_t GAME_BASE = real_eboot_base(); /* eboot image base: read at runtime, never assumed fixed */
 /* which build this game is: first of all in this file, before the words below that hold a game address (they are filled
  * in this order). -1: not one we know - module_start then does nothing (the payload does not get this far either) */
 static const int g_gb_found = []() {
