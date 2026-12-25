@@ -75,6 +75,11 @@ static const struct fw_profile FW_PROFILES[] = {
      * game's 1440p: 29.96 + 29.8; MOTION (v0.9, GAME TAA 1080p): 30 + 30. Needs SF_POOL_BYTES=0 and the GPU memory
      * -1 GiB game patch (automatic since v0.5). */
     {0x12020000u, "12.02", 1, 0, 4, 12, 0},
+    /* Base PS5 Slim CFI-2116 A01Y, 14.42 (raw 0x14420001, 2026-12-25), PPSA01547 01.003.001: the loader payload
+     * starts and arms with the generic recipe (4 buffers, type 12) once its SDK startup code knows 14.42 (SDK
+     * commit dfcd88c); the game-base fix from v1.1.3-test1 is in. No full in-game session yet: the game check
+     * refused the test copy's build (see the PR), so tested stays 0. */
+    {0x14420000u, "14.42", 0, 0, 4, 12, 0},
 };
 static const struct fw_profile FW_GENERIC = {0, "unknown", 0, 0, 4, 12, 0};
 
