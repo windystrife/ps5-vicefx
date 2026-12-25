@@ -234,14 +234,22 @@ static void *test_worker(void *arg)
 #include <cstring>
 
 #include "game_build.h"                          /* the game builds known; GB(address of 01.002.001) = its place in the running one */
-#define GAME_BASE          0x400000ull          /* eboot image base (M0a; stable across launches) */
-/* which build this game is: first of all in this file, before the words below that hold a game address (they are filled
- * in this order). -1: not one we know - module_start then does nothing (the payload does not get this far either) */
-static const int g_gb_found = []() {
-    const int b = gb_in_game(GAME_BASE);
-    g_gb = b < 0 ? GB_0102 : b;
-    return b;
+extern "C" void *sceKernelGetProcParam(void) __attribute__((weak));
+/* where the game is loaded and which build it is: first of all in this file, before the words below that hold a game
+ * address (they are filled in this order). The system says where; most consoles have it at 0x400000 at every launch, some
+ * elsewhere each time (issue #33), so 0x400000 is only read when the system gives no answer. build -1: not one we know -
+ * module_start then does nothing (the payload does not get this far either) */
+#define GAME_BASE_USUAL    0x400000ull
+struct game_at { uint64_t base; int build; bool told; };
+static const game_at g_game_at = []() {
+    game_at a = {GAME_BASE_USUAL, -1, false};
+    const uint64_t p = sceKernelGetProcParam ? (uint64_t)(uintptr_t)sceKernelGetProcParam() : 0;
+    a.told = p != 0;
+    a.build = p ? gb_from_param(p, &a.base) : gb_in_game(GAME_BASE_USUAL);
+    g_gb = a.build < 0 ? GB_0102 : a.build;
+    return a;
 }();
+#define GAME_BASE          (g_game_at.base)     /* the eboot's image base in this launch */
 #define REG_STRUCT_ADDR    (GAME_BASE + GB(0xe7c6000)) /* m2r reghook's reg_shared (VA_DATA) */
 #define SETFLIP_GOT_ADDR   (GAME_BASE + GB(0xa3eb6c0)) /* sceAgcDcbSetFlip GOT (VADDR 0xa3eb6c0; runtime 0xa7eb6c0 per the payload logs) */
 #define BUF_BYTES_EXPECTED 33423360ull          /* 3840 * 2176 * 4 (M2a pitch/aligned height) */
@@ -1788,7 +1796,7 @@ extern "C" __attribute__((visibility("default"))) int module_start(long argc, co
         }
     }
 
-    if (g_gb_found < 0)
+    if (g_game_at.build < 0)
     {
         flog("/data/viceFx/ps5-framegen-logs/ps5-worker.txt", "game build: none this module knows - nothing is done\n");
         return 18;
@@ -1798,6 +1806,8 @@ extern "C" __attribute__((visibility("default"))) int module_start(long argc, co
     /* run the full C runtime init the driver's shader compiler needs (libc env + static ctors) */
     _init_env(nullptr);
     _init();
+    flog("/data/viceFx/ps5-framegen-logs/ps5-worker.txt", "game: loaded at %#llx%s\n", (unsigned long long)GAME_BASE,
+         g_game_at.told ? "" : " (the usual place: the system did not say)");
 
     /* record any driver segfault (PC / SP / fault address) for diagnosis */
     {

@@ -146,4 +146,25 @@ static inline int gb_in_game(uint64_t game_base) {
 #endif
     return -1;
 }
+
+/* the same from the system's own answer (issue #33): p = sceKernelGetProcParam(), where the game's program parameters
+ * are in memory. Some consoles load the game elsewhere at every launch, so 0x400000 may be mapped to nothing. The game
+ * starts on a 16 KiB page and the parameters sit at another place in their page in each build: p alone gives the build
+ * and *base, and only p is read. -1 = none of them (*base is left alone) */
+#define GB_PAGE 0x4000u
+static inline int gb_from_param(uint64_t p, uint64_t *base) {
+    if (!p || memcmp((const void *)(uintptr_t)(p + 8u), "ORBI", 4) != 0)
+        return -1;
+    if (p > GB_PARAM_0102 && (p - GB_PARAM_0102) % GB_PAGE == 0) {
+        *base = p - GB_PARAM_0102;
+        return GB_0102;
+    }
+#if GB_HAVE_0103
+    if (p > GB_0103_PARAM && (p - GB_0103_PARAM) % GB_PAGE == 0) {
+        *base = p - GB_0103_PARAM;
+        return GB_0103;
+    }
+#endif
+    return -1;
+}
 #endif

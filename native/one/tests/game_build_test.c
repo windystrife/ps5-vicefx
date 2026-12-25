@@ -170,6 +170,32 @@ int main(void) {
     memcpy(g_mem + GB_0103_PARAM + 8u, "ORBI", 4);
     CHECK(gb_in_game((uint64_t)(uintptr_t)g_mem) == GB_0103, "the module: 01.003.001");
 #endif
+    /* the same from sceKernelGetProcParam's answer: build and load address, wherever the game is (issue #33) */
+    {
+        const uint32_t param[2] = {GB_PARAM_0102,
+#if GB_HAVE_0103
+                                   GB_0103_PARAM
+#else
+                                   0
+#endif
+        };
+        const uint64_t b0 = ((uint64_t)(uintptr_t)g_mem + GB_PAGE - 1u) / GB_PAGE * GB_PAGE;
+        uint64_t at = 1;
+        CHECK(gb_from_param(0, &at) == -1 && at == 1, "no answer from the system");
+        for (int b = 0; b < GB_COUNT; b++)
+            for (uint32_t k = 0; k < 6; k++) { /* other load addresses, page by page */
+                clear();
+                const uint64_t game = b0 + k * GB_PAGE, p = game + param[b];
+                at = 1;
+                CHECK(gb_from_param(p, &at) == -1 && at == 1, "build %d: no mark there", b);
+                memcpy((void *)(uintptr_t)(p + 8u), "ORBI", 4);
+                CHECK(gb_from_param(p, &at) == b && at == game, "build %d at page %u: base %#llx", b, k, (unsigned long long)at);
+            }
+        clear(); /* another game version: its parameters are at another place in the page */
+        at = 1;
+        memcpy((void *)(uintptr_t)(b0 + GB_PARAM_0102 + 0x10u + 8u), "ORBI", 4);
+        CHECK(gb_from_param(b0 + GB_PARAM_0102 + 0x10u, &at) == -1 && at == 1, "a build that is not known");
+    }
     /* the real eboots */
     for (int b = 0; b < GB_COUNT; b++) {
         const char *p = getenv(b ? "GB_ELF_0103" : "GB_ELF_0102");
