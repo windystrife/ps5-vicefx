@@ -237,6 +237,8 @@ enum
     UPS_FSR4, /* FSR4 fork, F4: GAME TAA's machinery + the student chain over its output (/data/viceFx/ps5-fg-upscaler-fsr4,
                * fsr4/fsr4_f4.inc); a press reaches it only in a G6_FSR4_F4 build */
     UPS_FSR4FULL, /* F4c: the same with the teacher chain, FSR4-Lite FP16 (/data/viceFx/ps5-fg-upscaler-fsr4full) */
+    UPS_QSSR, /* the base PS5's own library, the player's copy, in place of the game's TAA (/data/viceFx/ps5-fg-upscaler-qssr,
+               * qssr.inc); a G6_FSR4_F4 build only */
     UPS_PSSR, /* PSSR, kept on a PS5 Pro (/data/viceFx/ps5-fg-keep-pssr): shown only */
     UPS_COUNT
 };
@@ -246,16 +248,17 @@ enum
 #ifndef G6_FSR4_LSFG
 #define G6_FSR4_LSFG 0 /* F4t: LSFG beside FSR4 - the owner's console only (setup.sh) */
 #endif
-#define MD_UPS_PICK (G6_FSR4_F4 ? 4 : 2)
+#define MD_UPS_PICK (G6_FSR4_F4 ? 5 : 2)
 /* the names shown (2026-12-05, the owner's): FSR4-SOLIZ is the student, FSR4 the teacher (2026-12-04: FSR4-SOLIZ
  * LITE / FSR 4.1.2; up to F4h they read FSR4 / FSR4 FULL). Display only: the switches (upscaler-fsr4,
  * upscaler-fsr4full), the status file's ups= values and the logs' chain names (S3_*, P5h_*) and wording are unchanged */
-static const char *const MD_UPS_NAMES[UPS_COUNT] = {"OFF", "GAME TAA", "FSR4-SOLIZ", "FSR4", "PSSR"};
+static const char *const MD_UPS_NAMES[UPS_COUNT] = {"OFF", "GAME TAA", "FSR4-SOLIZ", "FSR4", "QSSR", "PSSR"};
 static const char *const MD_UPS_HELP[UPS_COUNT] = {
     "The game’s upscaler as shipped, nothing changed in it.\nEach launch starts here unless Keep after restart is ON.",
     "The game’s own TAA upscales from the render resolution\nbelow, until the game closes. OFF: native at once.",
     "FSR4-SOLIZ (the small network) over GAME TAA, for\nthe size pairs it has. Any other: GAME TAA shows.",
     "FSR4 (the full network, FP16): more GPU time. Same\npairs as FSR4-SOLIZ. Any other: GAME TAA shows.",
+    "QSSR in place of GAME TAA (base PS5). Needs your own\nlibScePsmlMfsr2b.prx in /data/viceFx/qssr.",
     "PSSR, kept on this PS5 Pro (/data/viceFx/ps5-fg-keep-pssr).\nShown only: it cannot be changed here."};
 /* a Pro's Upscaler row (IT_TAAMODE shown as "Upscaler"): PSSR 35% or GAME TAA, changed at the next launch */
 static const char *const MD_UPS_PRO_NEXT_HELP[2] = {

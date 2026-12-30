@@ -174,6 +174,8 @@ if [ "${G6_FSR4_F4:-0}" = 1 ]; then
   cp "$M3/fsr4/rstat_pm4.h" /tmp/rstat_pm4.h  # ... the frame's chain walk (host-tested)
   cp "$M3/fsr4/rstat_gpu.h" /tmp/rstat_gpu.h  # ... GPU TIME from the timestamps, the status keys (host-tested)
   cp "$M3/fsr4/fsr4_f4_data.h" /tmp/fsr4_f4_data.h
+  cp "$M3/qssr.inc" /tmp/qssr.inc  # QSSR in place of the game's TAA (included by mvview.inc)
+  cp "$M3/qssr.h" /tmp/qssr.h  # ... its part without the console (tests/qssr_test.cpp)
   if [ "$G6_FSR4_LSFG" = 1 ]; then
     cp "$M3/fsr4/fsr4_f4t.inc" /tmp/fsr4_f4t.inc  # F4t: LSFG beside FSR4, after fsr4_f4s.inc
     cp "$M3/fsr4/f4t_pick.h" /tmp/f4t_pick.h  # ... its rules (host-tested)
@@ -340,6 +342,8 @@ cp "$M3/mvview.inc" /tmp/mvview.inc       # the motion-vector view (included onl
 cp "$M3/upscale_live.inc" /tmp/upscale_live.inc # the live render resolution (included by mvview.inc)
 cp "$M3/volres.h" /tmp/volres.h           # ... issue #16's rule: Unclamped below a 1440p render (tests/volres_test.cpp)
 cp "$M3/lod_bias.inc" /tmp/lod_bias.inc # the texture LOD bias (included by mvview.inc)
+cp "$M3/skip_hist.inc" /tmp/skip_hist.inc # SKIP: the game's TAA history (included by mvview.inc with G6_FSR4_F4=1)
+cp "$M3/skip_hist.h" /tmp/skip_hist.h     # ... its pure part (tests/skip_hist_test.cpp)
 cp "$M3/dcbprobe.inc" /tmp/dcbprobe.inc   # one-shot frame command-buffer dump (/data/viceFx/ps5-fg-dcbdump; inline loop)
 cp "$M3/thunt.inc" /tmp/thunt.inc         # probe 12: the game's memory searched for descriptor words (dcbprobe.inc)
 cp "$M3/cgprobe.inc" /tmp/cgprobe.inc     # probe cgp1: the glossy-car probe, log only (/data/viceFx/ps5-fg-cgprobe; dcbprobe.inc)

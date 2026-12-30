@@ -123,11 +123,11 @@ static bool f4k_busy(void) { return g_f4k.st != F4K_IDLE; }
 
 static const char *f4k_ups_key(int u)
 {
-    return u == UPS_TAA ? "taa" : u == UPS_FSR4 ? "fsr4" : u == UPS_FSR4FULL ? "fsr4full" : "off";
+    return u == UPS_TAA ? "taa" : u == UPS_FSR4 ? "fsr4" : u == UPS_FSR4FULL ? "fsr4full" : u == UPS_QSSR ? "qssr" : "off";
 }
 static const char *f4k_ups_label(int u)
 {
-    return u == UPS_TAA ? "GAME TAA" : u == UPS_FSR4 ? "FSR4-SOLIZ" : u == UPS_FSR4FULL ? "FSR4" : "OFF";
+    return u == UPS_TAA ? "GAME TAA" : u == UPS_FSR4 ? "FSR4-SOLIZ" : u == UPS_FSR4FULL ? "FSR4" : u == UPS_QSSR ? "QSSR" : "OFF";
 }
 /* one raw line appended to the set's manifest (no time prefix: the PC parses key=value words) */
 static void f4k_mf(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
@@ -240,6 +240,8 @@ static bool f4k_live(int pick, uint64_t dcalls, uint64_t dins)
         return (st == 0 || st == 2) && dins == 0u && lv < 0;
     case UPS_TAA:
         return st == 0 && __atomic_load_n(&g_ul_on, __ATOMIC_ACQUIRE) && dins == 0u && lv < 0 && dcalls > 0u;
+    case UPS_QSSR: /* the player's own pick only: it is not in k_order */
+        return st == 0 && __atomic_load_n(&g_ul_on, __ATOMIC_ACQUIRE) && dins == 0u && lv < 0 && dcalls > 0u && qs_shown();
     case UPS_FSR4:
     case UPS_FSR4FULL:
     {

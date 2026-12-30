@@ -1001,7 +1001,7 @@ static int g_out_pick = OUT_1440;   /* the Output picked (OUT_1440 / OUT_4K) */
 /* the Upscaler row: OFF / GAME TAA from /data/viceFx/ps5-fg-upscaler-taa (upscale_live.inc puts its slot-10 hook in or
  * out); PSSR, when the game runs it (mvview.inc hooked its apply), is shown only */
 /* GAME TAA's machinery runs (the live render / output rows apply): GAME TAA itself, or FSR4 on top of it (F4) */
-#define MENU_UPS_LIVE(v) ((v) == UPS_TAA || (v) == UPS_FSR4 || (v) == UPS_FSR4FULL)
+#define MENU_UPS_LIVE(v) ((v) == UPS_TAA || (v) == UPS_FSR4 || (v) == UPS_FSR4FULL || (v) == UPS_QSSR)
 #if G6_FSR4_F4
 /* fsr4/fsr4_f4.inc (below in this file's unit): the chains there are, from its table */
 static bool f4_has_pair(int family, uint32_t lw, uint32_t lh, uint32_t ow, uint32_t oh);
@@ -1192,6 +1192,10 @@ static void menu_ups_helps(int ups, bool greyed, const char **ups_help, const ch
         l1 = "FSR4: not in this build.";
 #endif
     }
+#if G6_FSR4_F4
+    else if (ups == UPS_QSSR)
+        l1 = known && !qs_output_ok(sz[2], sz[3]) ? "QSSR: output 1440P or 4K only. GAME TAA shows." : qs_menu_line(lock1, sizeof(lock1));
+#endif
     else
         l1 = ups == UPS_TAA ? "The game’s own TAA upscales from the render below."
                             : "The game’s upscaler as shipped, nothing changed in it.";
@@ -1976,6 +1980,8 @@ static void menu_read_values(void)
         g_ival[IT_UPSCALER] = UPS_FSR4FULL;
     else if (g_ival[IT_UPSCALER] == UPS_TAA && flag_on("upscaler-fsr4")) /* F4: FSR4 = GAME TAA's switch + its own */
         g_ival[IT_UPSCALER] = UPS_FSR4;
+    else if (g_ival[IT_UPSCALER] == UPS_TAA && flag_on("upscaler-qssr")) /* qssr.inc */
+        g_ival[IT_UPSCALER] = UPS_QSSR;
     /* F4d: both negated unless a switch says otherwise; F4c's fsr4-jitflip is not read any more */
     g_ival[IT_F4JIT] = flag_on("fsr4-jit-game") ? 1 : flag_on("fsr4-jit-x") ? 2 : flag_on("fsr4-jit-y") ? 3 : 0;
     /* F4e: smooth unless a switch is there; i6: the first of step / f7c / hold, as f4_poll reads them */
@@ -2177,6 +2183,7 @@ static void menu_write_switches(void)
 #if G6_FSR4_F4
         flag_set("upscaler-fsr4", g_ival[IT_UPSCALER] == UPS_FSR4); /* fsr4/fsr4_f4.inc: live, no reset */
         flag_set("upscaler-fsr4full", g_ival[IT_UPSCALER] == UPS_FSR4FULL);
+        flag_set("upscaler-qssr", g_ival[IT_UPSCALER] == UPS_QSSR); /* qssr.inc: live, no reset */
         flag_set("fsr4-jit-game", g_ival[IT_F4JIT] == 1); /* F4d test: read twice a second (f4_poll) */
         flag_set("fsr4-jit-x", g_ival[IT_F4JIT] == 2);
         flag_set("fsr4-jit-y", g_ival[IT_F4JIT] == 3);

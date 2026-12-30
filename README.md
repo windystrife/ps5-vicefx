@@ -791,6 +791,7 @@ none in the payload; at run time the LSFG generator reads the player's own copy 
 | `native/m3b3/` | the in-game module: frame generation (`mvfg.comp`), FSR3, LSFG, the menu |
 | `native/m2r/`, `native/m3b2/` | the launch-time injector, firmware rows, and the loader's shared parts |
 | `driver/` | the PS5 Vulkan driver the module links (GPL-3.0, Mihawk-99) |
+| `native/m3b3/qssr.h`, `qssr.inc` | QSSR in place of the game's TAA (after VI.QSSR by Clippy95, GPL-3.0; Sony's library is not included) |
 | `third_party/lsfg-vk/` | the Lossless Scaling frame-generation backend (GPL-3.0, lsfg-vk + Eden Emulator Project) |
 | `third_party/vkd3d-shader/` | vkd3d 1.19's DXBC -> SPIR-V translator (LGPL-2.1-or-later, the Wine project): Lossless Scaling 3.3's shaders, translated on the console (`native/dxbc2spv/`) |
 | `patches/` | the game patches as a PS Patch System XML file, and the script that builds them in |

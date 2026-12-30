@@ -189,11 +189,11 @@ static void page_samples(const int *v, bool hdr, int out_now, int render_top)
     s.render_top = render_top;
     s.pro = getenv("MD_PRO") != nullptr;         /* MD_PRO=1: a PS5 Pro (the Upscaling page's first row) */
     s.pro_taa = getenv("MD_PRO_TAA") != nullptr; /* MD_PRO_TAA=1: launched in the Pro's TAA mode */
-    s.render_off = !(v[IT_UPSCALER] == UPS_TAA || v[IT_UPSCALER] == UPS_FSR4 || v[IT_UPSCALER] == UPS_FSR4FULL); /* the Render resolution row greyed while the Upscaler is OFF */
-    s.out_off = !(v[IT_UPSCALER] == UPS_TAA || v[IT_UPSCALER] == UPS_FSR4 || v[IT_UPSCALER] == UPS_FSR4FULL); /* the Output row greyed while the Upscaler is OFF */
+    s.render_off = !(v[IT_UPSCALER] == UPS_TAA || v[IT_UPSCALER] == UPS_FSR4 || v[IT_UPSCALER] == UPS_FSR4FULL || v[IT_UPSCALER] == UPS_QSSR); /* the Render resolution row greyed while the Upscaler is OFF */
+    s.out_off = !(v[IT_UPSCALER] == UPS_TAA || v[IT_UPSCALER] == UPS_FSR4 || v[IT_UPSCALER] == UPS_FSR4FULL || v[IT_UPSCALER] == UPS_QSSR); /* the Output row greyed while the Upscaler is OFF */
     s.ups_stuck = false;
     /* the Upscaling rows' live help (menu.inc menu_ups_helps builds it from the sizes running now): samples */
-    if (v[IT_UPSCALER] == UPS_TAA || v[IT_UPSCALER] == UPS_FSR4 || v[IT_UPSCALER] == UPS_FSR4FULL)
+    if (v[IT_UPSCALER] == UPS_TAA || v[IT_UPSCALER] == UPS_FSR4 || v[IT_UPSCALER] == UPS_FSR4FULL || v[IT_UPSCALER] == UPS_QSSR)
     {
         /* "Now:" follows the Render and Output rows' values */
         static const char *const RENDER[3] = {"2560x1440", "1920x1080", "1280x720"};

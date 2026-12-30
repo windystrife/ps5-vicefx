@@ -122,6 +122,16 @@ payload: the PS Patch System's "PSSR off" entry in `patches/PPSA38500.xml`, or `
 `bash native/patch/build.sh`), sent once before starting the game; both write `31 c0 c3` at `eboot+0x8f67550`, which
 is what the 13.00 backport writes. A base PS5 has no PSSR.
 
+**QSSR** (base PS5, experimental, game version 01.003.001 only). **Upscaling > Upscaler > QSSR** puts the system's own
+base PS5 upscaler in place of the game's TAA, with GAME TAA's render and output rows (1440p or 4K out). The library is
+not in this project: put your own `libScePsmlMfsr2b.prx` into `/data/viceFx/qssr/`. The game's system loader loads it the
+first time QSSR is picked; it then takes about 163 MiB at 4K until the game ends. FSR4 and the film over the game's TAA
+rest while it is picked, so the Sharpness, Color and film rows change nothing. Whenever something does not fit - no
+library, another game version, no memory, the game's Focus - the game's TAA shows; the menu row and
+`/data/viceFx/ps5-framegen-logs/ps5-qssr.txt` say why. `0x80020063` there means the system refused the library; seen
+with a copy whose header had another SDK version (2.00) than the game (12.00). How it works: `native/m3b3/qssr.h`. The frame setup and the library's structures are
+from [VI.QSSR](https://github.com/Clippy95/VI.QSSR) (Clippy95, GPL-3.0).
+
 ## Patches
 
 **Your own XML patches** (the menu's **Game patches** > **Your XML patches**): patches in the PS Patch System's XML

@@ -1561,6 +1561,7 @@ static void poll_live_switches(void)
     cg_poll(); /* cargloss.inc: the glossy-car mode, its tables and copies */
     antilag_poll();
 #if G6_FSR4_F4
+    qs_poll(); /* first: f4_poll asks whether QSSR is picked */
     f4_poll();
     f4k_poll();
     f4v_poll();
