@@ -117,6 +117,9 @@ jobs:
       - name: Issue 16 host test (Volumetrics Raymarch Res Unclamped held ON below a 1440p render - the height, the edge rule, the row)
         run: bash native/m3b3/tests/run_volres_test.sh
 
+      - name: "SKIP's TAA history host test (pause, map, effects, Focus: the hooks on a fake game)"
+        run: bash native/m3b3/tests/run_skip_hist_test.sh
+
       - name: cgp1 probe host test (a captured frame's pixel / compute programs, where their PGM_LO/HI come from, code heads, caps, broken streams)
         run: bash native/m3b3/tests/run_cgp_scan_test.sh
 

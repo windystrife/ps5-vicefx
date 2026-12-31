@@ -340,6 +340,8 @@ cp "$M3/mvview.inc" /tmp/mvview.inc       # the motion-vector view (included onl
 cp "$M3/upscale_live.inc" /tmp/upscale_live.inc # the live render resolution (included by mvview.inc)
 cp "$M3/volres.h" /tmp/volres.h           # ... issue #16's rule: Unclamped below a 1440p render (tests/volres_test.cpp)
 cp "$M3/lod_bias.inc" /tmp/lod_bias.inc # the texture LOD bias (included by mvview.inc)
+cp "$M3/skip_hist.inc" /tmp/skip_hist.inc # SKIP: the game's TAA history (included by mvview.inc with G6_FSR4_F4=1)
+cp "$M3/skip_hist.h" /tmp/skip_hist.h     # ... its pure part (tests/skip_hist_test.cpp)
 cp "$M3/dcbprobe.inc" /tmp/dcbprobe.inc   # one-shot frame command-buffer dump (/data/viceFx/ps5-fg-dcbdump; inline loop)
 cp "$M3/thunt.inc" /tmp/thunt.inc         # probe 12: the game's memory searched for descriptor words (dcbprobe.inc)
 cp "$M3/cgprobe.inc" /tmp/cgprobe.inc     # probe cgp1: the glossy-car probe, log only (/data/viceFx/ps5-fg-cgprobe; dcbprobe.inc)

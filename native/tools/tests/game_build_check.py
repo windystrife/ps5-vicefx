@@ -14,7 +14,9 @@ TABLE = os.path.join(TOP, "native", "one", "game_build_0103.h")
 # asked only where the code checks first: on 01.002.001 only, or gb_has()
 CHECKED = {"GP_ALTS": (0xA722AF, 0xA724CD)}
 # not the game's addresses: the payload's own image, sizes
-OK_BARE = ("CM_REGION_BYTES", "REG_HOOK2_OFF", "STG_IMG_LOADER_OFF")
+OK_BARE = ("CM_REGION_BYTES", "REG_HOOK2_OFF", "STG_IMG_LOADER_OFF",
+           # skip_hist.inc: 01.003.001's own addresses, used on that build only and compared with the slots first
+           "SH_0103_VIEW", "SH_0103_COPY", "SH_0103_VIEW_RET", "SH_0103_PAUSE")
 
 
 def sources():

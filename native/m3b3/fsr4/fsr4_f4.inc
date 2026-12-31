@@ -101,7 +101,8 @@
  * in f4_apply_after for when it patches and when it does not. Known side effects:
  *   - the output image's alpha is no longer written by the game: the chain's last kernel keeps the alpha it finds
  *     (F4e), which is then whatever an earlier frame left there;
- *   - the TAA's own history is not updated while frames are skipped: after SKIP -> RUN, after FSR4 -> GAME TAA, and on
+ *   - the TAA's own history is not updated while frames are skipped (skip_hist.h: except where the game shows it - pause,
+ *     map, effects, Focus; 01.003.001 only): after SKIP -> RUN, after FSR4 -> GAME TAA, and on
  *     any single frame our block misses (not ready, other images, no room), the TAA runs on a stale history and its
  *     picture may ghost for a few frames;
  *   - anything else the upscaler's compute passes write besides the output image is not written either. */
@@ -910,6 +911,7 @@ static struct
      * the copy (f4_pass.comp) */
     volatile uint64_t taa_inserted, taa_pass;
 } g_f4c;
+static uint64_t f4_skipped_frames(void) { return __atomic_load_n(&g_f4c.skip_frames, __ATOMIC_ACQUIRE); }
 /* i6b: the window's log2 of the exposure / the geometric mean / the arithmetic mean, from the same read-back. The log
  * thread asks for a new window (req); the render thread starts it over when it sees the request. A figure caught
  * mid-change is one window's line at the most */

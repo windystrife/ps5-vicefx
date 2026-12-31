@@ -132,6 +132,8 @@ static void es_fallback_insert(void); /* mvfg.inc: the early snapshot with the g
  * game's command buffer right after the upscaler's own commands */
 static void f4_apply_before(uint64_t b);
 static void f4_apply_after(uint64_t a, uint64_t b, bool inputs_ok, bool cut);
+static uint64_t f4_skipped_frames(void);
+#include "skip_hist.inc" /* SKIP: the game's TAA history kept right where the game still reads it */
 #endif
 static uint64_t mv_apply_hook(uint64_t a, uint64_t b, uint64_t c, uint64_t d, uint64_t e, uint64_t f)
 {
@@ -196,6 +198,7 @@ static uint64_t mv_apply_hook(uint64_t a, uint64_t b, uint64_t c, uint64_t d, ui
     dcbp_apply_before();
 #if G6_FSR4_F4
     f4_apply_before(b); /* where the render thread's command buffer stands before the upscaler records */
+    sh_apply_before(b, c);
 #endif
     const uint64_t r = ((mv_fn6_t)g_mv_orig)(a, b, c, d, e, f);
 #if !G6_FSR4_F4
@@ -215,6 +218,9 @@ static uint64_t mv_apply_hook(uint64_t a, uint64_t b, uint64_t c, uint64_t d, ui
     (void)f4_cut;
 #endif
     ul_haze_after_reset(); /* upscale_live.inc: the heat-haze input zeroed once after every reset */
+#if G6_FSR4_F4
+    sh_apply_after(b); /* last: its copy goes in behind FSR4's block */
+#endif
     return r;
 }
 
